@@ -1,0 +1,10 @@
+﻿server.port=8080
+
+spring.datasource.url=${ORACLE_URL:jdbc:oracle:thin:@//localhost:1521/xe}
+spring.datasource.username=${ORACLE_USER:SISTEMACITASMEDICAS}
+spring.datasource.password=${ORACLE_PASS:CAMBIAR_CLAVE}
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+spring.datasource.hikari.maximum-pool-size=10
+
+app.jwt.secret=${JWT_SECRET:CAMBIAR_SECRETO_JWT_MINIMO_32_CARACTERES}
+app.jwt.expiration-ms=${JWT_EXPIRATION_MS:86400000}
