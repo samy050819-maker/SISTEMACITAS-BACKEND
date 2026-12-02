@@ -122,6 +122,18 @@ public class FarmaciaRepository {
         return jdbcTemplate.query(sql, recetaRowMapper);
     }
 
+    public List<RecetaPendienteDTO> findRecetasOperacion(String filtro) {
+        String whereClause = switch (filtro != null ? filtro.toUpperCase() : "PENDIENTES") {
+            case "ALL", "TODOS" -> "WHERE r.ID_ESTADO IN (601, 602, 603)";
+            case "PARCIALES" -> "WHERE r.ID_ESTADO = 602";
+            case "COMPLETADAS" -> "WHERE r.ID_ESTADO = 603";
+            case "EMITIDAS" -> "WHERE r.ID_ESTADO = 601";
+            default -> "WHERE r.ID_ESTADO IN (601, 602)";
+        };
+        String sql = RECETAS_BASE_SQL + " " + whereClause + " ORDER BY r.ID_RECETA DESC, d.ID_DETALLE FETCH FIRST 150 ROWS ONLY";
+        return jdbcTemplate.query(sql, recetaRowMapper);
+    }
+
     public List<RecetaPendienteDTO> findRecetasByPaciente(Long idPaciente) {
         String sql = RECETAS_BASE_SQL + """
                 WHERE c.ID_PACIENTE = ?

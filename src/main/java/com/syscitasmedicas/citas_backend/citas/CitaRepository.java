@@ -37,7 +37,10 @@ public class CitaRepository {
             rs.getString("NOMBRE_MEDICO"),
             rs.getString("ESPECIALIDAD"),
             rs.getString("FECHA_HORA_INICIO"),
-            rs.getString("FECHA_HORA_FIN")
+            rs.getString("FECHA_HORA_FIN"),
+            rs.getLong("ID_PACIENTE"),
+            rs.getLong("ID_MEDICO"),
+            rs.getString("DOCUMENTO_PACIENTE")
     );
 
     public List<CitaDTO> findAll(Long idEstado) {
@@ -53,10 +56,19 @@ public class CitaRepository {
                        m.NOMBRES || ' ' || m.APELLIDOS AS NOMBRE_MEDICO,
                        e.NOMBRE AS ESPECIALIDAD,
                        TO_CHAR(c.FECHA_HORA_INICIO, 'YYYY-MM-DD"T"HH24:MI:SS') AS FECHA_HORA_INICIO,
-                       TO_CHAR(c.FECHA_HORA_FIN, 'YYYY-MM-DD"T"HH24:MI:SS') AS FECHA_HORA_FIN
+                       TO_CHAR(c.FECHA_HORA_FIN, 'YYYY-MM-DD"T"HH24:MI:SS') AS FECHA_HORA_FIN,
+                       c.ID_PACIENTE,
+                       c.ID_MEDICO,
+                       CASE
+                           WHEN p_tdoc.DESCRIPCION LIKE '[%]%'
+                               THEN SUBSTR(p_tdoc.DESCRIPCION, 2, INSTR(p_tdoc.DESCRIPCION, ']') - 2) || ' ' || COALESCE(u_pac.NUMERO_DOCUMENTO, u_pac.USUARIO)
+                           ELSE COALESCE(u_pac.NUMERO_DOCUMENTO, u_pac.USUARIO)
+                       END AS DOCUMENTO_PACIENTE
                 FROM TBL_CITAS c
                 JOIN TBL_PARAMETROS p_est ON c.ID_ESTADO = p_est.ID_PARAMETRO
                 JOIN TBL_PACIENTES p ON c.ID_PACIENTE = p.ID_PACIENTE
+                JOIN TBL_USUARIOS u_pac ON p.ID_USUARIO = u_pac.ID_USUARIO
+                LEFT JOIN TBL_PARAMETROS p_tdoc ON u_pac.ID_TIPO_DOCUMENTO = p_tdoc.ID_PARAMETRO
                 JOIN TBL_MEDICOS m ON c.ID_MEDICO = m.ID_MEDICO
                 JOIN TBL_ESPECIALIDADES e ON m.ID_ESPECIALIDAD = e.ID_ESPECIALIDAD
                 WHERE 1 = 1

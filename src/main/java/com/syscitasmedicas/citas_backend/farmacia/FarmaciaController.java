@@ -40,6 +40,16 @@ public class FarmaciaController {
     }
 
     /**
+     * GET /api/farmacia/recetas?estado=ALL|PENDIENTES|PARCIALES|COMPLETADAS
+     */
+    @GetMapping("/recetas")
+    @PreAuthorize("hasAnyRole('FARMACEUTICO', 'ADMINISTRADOR')")
+    public ResponseEntity<List<RecetaPendienteDTO>> getRecetasOperacion(
+            @RequestParam(defaultValue = "ALL") String estado) {
+        return ResponseEntity.ok(farmaciaRepository.findRecetasOperacion(estado));
+    }
+
+    /**
      * GET /api/farmacia/mis-recetas (Paciente consulta sus recetas formuladas)
      */
     @GetMapping("/mis-recetas")

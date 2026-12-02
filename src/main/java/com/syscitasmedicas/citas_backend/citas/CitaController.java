@@ -43,14 +43,14 @@ public class CitaController {
     }
 
     /**
-     * GET /api/citas/horarios-disponibles?idMedico=&fecha=&duracionMin=60
+     * GET /api/citas/horarios-disponibles?idMedico=&fecha=&duracionMin=90
      */
     @GetMapping("/horarios-disponibles")
     @PreAuthorize("hasAnyRole('PACIENTE', 'MEDICO', 'RECEPCIONISTA', 'ADMINISTRADOR')")
     public ResponseEntity<List<HorarioDisponibleDTO>> getHorariosDisponibles(
             @RequestParam Long idMedico,
             @RequestParam String fecha,
-            @RequestParam(defaultValue = "60") int duracionMin) {
+            @RequestParam(defaultValue = "90") int duracionMin) {
 
         LocalDate fechaLocal = LocalDate.parse(fecha);
         List<HorarioDisponibleDTO> horarios = citaRepository.obtenerHorariosDisponibles(idMedico, fechaLocal, duracionMin);
@@ -58,13 +58,13 @@ public class CitaController {
     }
 
     /**
-     * GET /api/citas/cupos/{idAgenda}?duracionMin=60
+     * GET /api/citas/cupos/{idAgenda}?duracionMin=90
      */
     @GetMapping("/cupos/{idAgenda}")
     @PreAuthorize("hasAnyRole('PACIENTE', 'MEDICO', 'RECEPCIONISTA', 'ADMINISTRADOR')")
     public ResponseEntity<CuposDTO> getCupos(
             @PathVariable Long idAgenda,
-            @RequestParam(defaultValue = "60") int duracionMin) {
+            @RequestParam(defaultValue = "90") int duracionMin) {
 
         CuposDTO cupos = citaRepository.calcularCuposBloque(idAgenda, duracionMin);
         return ResponseEntity.ok(cupos);

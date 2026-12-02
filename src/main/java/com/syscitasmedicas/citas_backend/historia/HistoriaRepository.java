@@ -57,11 +57,27 @@ public class HistoriaRepository {
                                p.ID_PACIENTE,
                                p.NOMBRES || ' ' || p.APELLIDOS AS NOMBRE_PACIENTE,
                                m.NOMBRES || ' ' || m.APELLIDOS AS NOMBRE_MEDICO,
-                               u.USUARIO AS MEDICO_USUARIO
+                               u.USUARIO AS MEDICO_USUARIO,
+                               CASE
+                                   WHEN p_tdoc.DESCRIPCION LIKE '[%]%'
+                                       THEN SUBSTR(p_tdoc.DESCRIPCION, 2, INSTR(p_tdoc.DESCRIPCION, ']') - 2) || ' ' || COALESCE(u_pac.NUMERO_DOCUMENTO, u_pac.USUARIO)
+                                   ELSE COALESCE(u_pac.NUMERO_DOCUMENTO, u_pac.USUARIO)
+                               END AS DOCUMENTO_PACIENTE,
+                               e.NOMBRE AS ESPECIALIDAD,
+                               p_gen.VALOR AS GENERO_PACIENTE,
+                               CASE
+                                   WHEN p.FECHA_NACIMIENTO IS NOT NULL
+                                       THEN TRUNC(MONTHS_BETWEEN(SYSDATE, p.FECHA_NACIMIENTO) / 12)
+                                   ELSE NULL
+                               END AS EDAD_PACIENTE
                         FROM TBL_HISTORIAS_CLINICAS h
                         JOIN TBL_CITAS c ON h.ID_CITA = c.ID_CITA
                         JOIN TBL_PACIENTES p ON c.ID_PACIENTE = p.ID_PACIENTE
+                        JOIN TBL_USUARIOS u_pac ON p.ID_USUARIO = u_pac.ID_USUARIO
+                        LEFT JOIN TBL_PARAMETROS p_tdoc ON u_pac.ID_TIPO_DOCUMENTO = p_tdoc.ID_PARAMETRO
+                        LEFT JOIN TBL_PARAMETROS p_gen ON p.ID_GENERO = p_gen.ID_PARAMETRO
                         JOIN TBL_MEDICOS m ON c.ID_MEDICO = m.ID_MEDICO
+                        JOIN TBL_ESPECIALIDADES e ON m.ID_ESPECIALIDAD = e.ID_ESPECIALIDAD
                         JOIN TBL_USUARIOS u ON m.ID_USUARIO = u.ID_USUARIO
                         ORDER BY h.ID_HISTORIA DESC
                         """;
@@ -70,6 +86,9 @@ public class HistoriaRepository {
                      ResultSet rs = ps.executeQuery()) {
                     List<HistoriaDTO> list = new ArrayList<>();
                     while (rs.next()) {
+                        Integer edad = rs.getObject("EDAD_PACIENTE") != null
+                                ? rs.getInt("EDAD_PACIENTE")
+                                : null;
                         list.add(new HistoriaDTO(
                                 rs.getLong("ID_HISTORIA"),
                                 rs.getLong("ID_CITA"),
@@ -80,7 +99,11 @@ public class HistoriaRepository {
                                 rs.getLong("ID_PACIENTE"),
                                 rs.getString("NOMBRE_PACIENTE"),
                                 rs.getString("NOMBRE_MEDICO"),
-                                rs.getString("MEDICO_USUARIO")
+                                rs.getString("MEDICO_USUARIO"),
+                                rs.getString("DOCUMENTO_PACIENTE"),
+                                rs.getString("ESPECIALIDAD"),
+                                rs.getString("GENERO_PACIENTE"),
+                                edad
                         ));
                     }
                     return list;
